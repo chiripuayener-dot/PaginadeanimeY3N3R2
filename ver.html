@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Anime Y3N3R</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+margin:0;
+background:#050505;
+font-family:Arial;
+color:white;
+}
+
+header{
+padding:20px;
+font-size:35px;
+font-weight:bold;
+background:#0c0c0c;
+}
+
+.red{
+color:#ff2b2b;
+}
+
+.player-box{
+padding:15px;
+display:flex;
+justify-content:center;
+background:black;
+}
+
+.player{
+width:100%;
+max-width:1000px;
+height:260px;
+border:none;
+border-radius:10px;
+}
+
+.buttons{
+display:flex;
+justify-content:center;
+gap:10px;
+padding:15px;
+}
+
+.btn{
+background:#151515;
+border:1px solid #2a2a2a;
+padding:12px 18px;
+border-radius:10px;
+text-decoration:none;
+color:white;
+font-weight:bold;
+}
+
+.ep-title{
+padding:20px;
+font-size:30px;
+font-weight:bold;
+}
+
+.ep{
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#111;
+padding:15px;
+margin:10px;
+border-radius:12px;
+}
+
+.left{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.left img{
+width:120px;
+height:70px;
+border-radius:8px;
+object-fit:cover;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+Anime <span class="red">Y3</span>N3R
+</header>
+
+<div class="player-box">
+
+<iframe
+id="video"
+class="player"
+allowfullscreen>
+</iframe>
+
+</div>
+
+<div class="buttons">
+
+<a
+id="download"
+class="btn"
+target="_blank">
+
+⬇ Descargar
+
+</a>
+
+<button
+class="btn"
+onclick="fullscreenPlayer()">
+
+⛶ Pantalla Completa
+
+</button>
+
+</div>
+
+<div class="ep-title">
+Episodios
+</div>
+
+<div id="episodes"></div>
+
+<script>
+
+const supabaseUrl = "https://zlhtqkyelobqbcfjnlnf.supabase.co";
+const supabaseKey = "sb_publishable_7qQ8f6hodan13V6VXQMVQQ_1iqp8R-J";
+
+const supabase =
+window.supabase.createClient(
+supabaseUrl,
+supabaseKey
+);
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const id = params.get("id");
+
+async function cargar(){
+
+const {data:ep} =
+await supabase
+.from("episodios")
+.select("*")
+.eq("id",id)
+.single();
+
+document
+.getElementById("video")
+.src = ep.video;
+
+document
+.getElementById("download")
+.href = ep.descarga;
+
+const {data:anime} =
+await supabase
+.from("animes")
+.select("*")
+.eq("id",ep.anime_id)
+.single();
+
+const {data:all} =
+await supabase
+.from("episodios")
+.select("*")
+.eq("anime_id",ep.anime_id);
+
+const container =
+document.getElementById("episodes");
+
+container.innerHTML = "";
+
+all.forEach(item=>{
+
+container.innerHTML += `
+
+<div class="ep">
+
+<div class="left">
+
+<img src="${anime.imagen}">
+
+<div>
+
+<h2>
+Episodio ${item.episodio}
+</h2>
+
+<p>
+${item.idioma}
+</p>
+
+</div>
+
+</div>
+
+<a
+class="btn"
+href="ver.html?id=${item.id}">
+
+VER
+
+</a>
+
+</div>
+
+`;
+
+});
+
+}
+
+function fullscreenPlayer(){
+
+const iframe =
+document.getElementById("video");
+
+if(iframe.requestFullscreen){
+iframe.requestFullscreen();
+}
+
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>

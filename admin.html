@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Anime Y3N3R Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#000;
+color:white;
+padding:15px;
+}
+
+.logo{
+font-size:45px;
+font-weight:bold;
+margin-bottom:25px;
+}
+
+.logo span{
+color:red;
+}
+
+input{
+width:100%;
+padding:16px;
+margin-bottom:15px;
+background:#111;
+border:none;
+border-radius:12px;
+color:white;
+font-size:17px;
+outline:none;
+}
+
+.fileBox{
+background:#111;
+padding:15px;
+border-radius:12px;
+margin-bottom:15px;
+}
+
+.preview{
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:15px;
+margin-bottom:15px;
+display:none;
+}
+
+.flags{
+display:flex;
+gap:12px;
+margin-bottom:25px;
+flex-wrap:wrap;
+}
+
+.flagBox{
+width:60px;
+height:60px;
+background:#111;
+border-radius:14px;
+display:flex;
+justify-content:center;
+align-items:center;
+border:3px solid transparent;
+cursor:pointer;
+transition:0.2s;
+}
+
+.flagBox img{
+width:38px;
+height:38px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.flagBox.active{
+border:3px solid red;
+transform:scale(1.08);
+}
+
+button{
+width:100%;
+padding:18px;
+background:red;
+border:none;
+border-radius:15px;
+font-size:20px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+}
+
+.estado{
+margin-top:20px;
+text-align:center;
+font-size:18px;
+color:lime;
+}
+
+</style>
+</head>
+<body>
+
+<div class="logo">
+Anime <span>Y3</span>N3R
+</div>
+
+<input type="text" id="nombre" placeholder="Nombre Anime">
+
+<input type="text" id="temporada" placeholder="Temporada">
+
+<input type="text" id="categoria" placeholder="Categoría">
+
+<input type="text" id="episodio" placeholder="Número Episodio">
+
+<div class="fileBox">
+<input type="file" id="imagenInput" accept="image/*">
+</div>
+
+<img id="preview" class="preview">
+
+<input type="text" id="video" placeholder="Link StreamTape">
+
+<input type="text" id="descarga" placeholder="Link Descarga">
+
+<h2 style="margin-bottom:15px;">
+Selecciona idioma
+</h2>
+
+<div class="flags">
+
+<div class="flagBox"
+onclick="seleccionarIdioma(this,'Español')">
+<img src="https://flagcdn.com/w80/es.png">
+</div>
+
+<div class="flagBox"
+onclick="seleccionarIdioma(this,'Latino')">
+<img src="https://flagcdn.com/w80/mx.png">
+</div>
+
+<div class="flagBox"
+onclick="seleccionarIdioma(this,'Sub Español')">
+<img src="https://flagcdn.com/w80/jp.png">
+</div>
+
+<div class="flagBox"
+onclick="seleccionarIdioma(this,'Inglés')">
+<img src="https://flagcdn.com/w80/us.png">
+</div>
+
+<div class="flagBox"
+onclick="seleccionarIdioma(this,'Hindi')">
+<img src="https://flagcdn.com/w80/in.png">
+</div>
+
+</div>
+
+<button onclick="publicarAnime()">
+GUARDAR ANIME
+</button>
+
+<div class="estado" id="estado"></div>
+
+<script>
+
+const SUPABASE_URL = "https://zlhtqkyelobqbcfjnlnf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7qQ8f6hodan13V6VXQMVQQ_1iqp8R-J";
+
+const supabaseClient =
+supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let idiomaSeleccionado = "";
+let imagenBase64 = "";
+
+function seleccionarIdioma(elemento, idioma){
+
+document.querySelectorAll(".flagBox")
+.forEach(box=>{
+box.classList.remove("active");
+});
+
+elemento.classList.add("active");
+
+idiomaSeleccionado = idioma;
+
+}
+
+document
+.getElementById("imagenInput")
+.addEventListener("change", function(){
+
+const archivo = this.files[0];
+
+if(!archivo) return;
+
+const reader = new FileReader();
+
+reader.onload = function(e){
+
+imagenBase64 = e.target.result;
+
+const preview =
+document.getElementById("preview");
+
+preview.src = imagenBase64;
+
+preview.style.display = "block";
+
+};
+
+reader.readAsDataURL(archivo);
+
+});
+
+async function publicarAnime(){
+
+const nombre =
+document.getElementById("nombre").value;
+
+const temporada =
+document.getElementById("temporada").value;
+
+const categoria =
+document.getElementById("categoria").value;
+
+const episodio =
+document.getElementById("episodio").value;
+
+const video =
+document.getElementById("video").value;
+
+const descarga =
+document.getElementById("descarga").value;
+
+if(
+!nombre ||
+!temporada ||
+!categoria ||
+!episodio ||
+!video ||
+!descarga ||
+!imagenBase64 ||
+!idiomaSeleccionado
+){
+
+alert("Completa todo");
+
+return;
+
+}
+
+document.getElementById("estado")
+.innerHTML = "Publicando anime...";
+
+const { data: animeData, error: animeError } =
+await supabaseClient
+.from("animes")
+.insert([
+{
+nombre:nombre,
+temporada:temporada,
+imagen:imagenBase64,
+categoria:categoria
+}
+])
+.select();
+
+if(animeError){
+
+console.log(animeError);
+
+document.getElementById("estado")
+.innerHTML = "Error anime";
+
+return;
+
+}
+
+const animeID = animeData[0].id;
+
+const { error: episodioError } =
+await supabaseClient
+.from("episodios")
+.insert([
+{
+anime_id:animeID,
+episodio:episodio,
+idioma:idiomaSeleccionado,
+video:video,
+descarga:descarga
+}
+]);
+
+if(episodioError){
+
+console.log(episodioError);
+
+document.getElementById("estado")
+.innerHTML = "Error episodio";
+
+return;
+
+}
+
+document.getElementById("estado")
+.innerHTML =
+"Anime publicado correctamente 🔥";
+
+document.getElementById("nombre").value="";
+document.getElementById("temporada").value="";
+document.getElementById("categoria").value="";
+document.getElementById("episodio").value="";
+document.getElementById("video").value="";
+document.getElementById("descarga").value="";
+
+document.getElementById("preview")
+.style.display="none";
+
+document.querySelectorAll(".flagBox")
+.forEach(box=>{
+box.classList.remove("active");
+});
+
+idiomaSeleccionado="";
+imagenBase64="";
+
+}
+
+</script>
+
+</body>
+</html>

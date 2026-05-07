@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Anime Y3N3R</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+margin:0;
+background:#050505;
+font-family:Arial;
+color:white;
+}
+
+.banner{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.title{
+padding:20px;
+font-size:30px;
+font-weight:bold;
+}
+
+.ep{
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#101010;
+padding:15px;
+margin:10px;
+border-radius:12px;
+}
+
+.ep-left{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.ep-img{
+width:110px;
+height:65px;
+border-radius:8px;
+object-fit:cover;
+}
+
+.ep-title{
+font-size:20px;
+font-weight:bold;
+}
+
+.lang{
+color:#aaa;
+margin-top:5px;
+}
+
+.btn{
+background:#ff2b2b;
+padding:10px 15px;
+border-radius:10px;
+text-decoration:none;
+color:white;
+font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<img id="banner"
+class="banner">
+
+<div id="title"
+class="title">
+</div>
+
+<div id="episodes"></div>
+
+<script>
+
+const supabaseUrl = "https://zlhtqkyelobqbcfjnlnf.supabase.co";
+const supabaseKey = "sb_publishable_7qQ8f6hodan13V6VXQMVQQ_1iqp8R-J";
+
+const supabase =
+window.supabase.createClient(
+supabaseUrl,
+supabaseKey
+);
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const id = params.get("id");
+
+async function cargar(){
+
+const {data:anime} =
+await supabase
+.from("animes")
+.select("*")
+.eq("id",id)
+.single();
+
+document
+.getElementById("banner")
+.src = anime.imagen;
+
+document
+.getElementById("title")
+.innerHTML = anime.nombre;
+
+const {data:eps} =
+await supabase
+.from("episodios")
+.select("*")
+.eq("anime_id",id);
+
+const container =
+document.getElementById("episodes");
+
+container.innerHTML = "";
+
+eps.forEach(ep=>{
+
+container.innerHTML += `
+
+<div class="ep">
+
+<div class="ep-left">
+
+<img
+class="ep-img"
+src="${anime.imagen}">
+
+<div>
+
+<div class="ep-title">
+
+Episodio ${ep.episodio}
+
+</div>
+
+<div class="lang">
+
+Idioma ${ep.idioma}
+
+</div>
+
+</div>
+
+</div>
+
+<a
+class="btn"
+href="ver.html?id=${ep.id}">
+
+VER
+
+</a>
+
+</div>
+
+`;
+
+});
+
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>
